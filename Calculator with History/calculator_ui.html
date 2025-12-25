@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Modern Calculator</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #080808, #171616);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculator-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .calculator {
+            background: #f5f5f5;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 350px;
+            color: #333;
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        #display {
+            width: 100%;
+            height: 60px;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: right;
+            padding-right: 15px;
+            border-radius: 10px;
+            border: 2px solid #ccc;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 10px;
+        }
+
+        button {
+            height: 55px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            background: #6a11cb;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px #4b0c9b;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #2575fc;
+        }
+
+        button:active {
+            box-shadow: 0 2px #4b0c9b;
+            transform: translateY(2px);
+        }
+
+        .history-btn {
+            grid-column: span 4;
+            background: #ff5722;
+        }
+
+        #history {
+            margin-top: 15px;
+            background: #e0e0e0;
+            padding: 10px;
+            height: 150px;
+            overflow-y: auto;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator">
+            <h2>Calculator</h2>
+            <input type="text" id="display" disabled placeholder="0">
+            <div class="buttons">
+                <button onclick="clearDisplay()">C</button>
+                <button onclick="deleteLast()">⌫</button>
+                <button onclick="appendValue('√')">√</button>
+                <button onclick="appendValue('^')">^</button>
+
+                <button onclick="appendValue('7')">7</button>
+                <button onclick="appendValue('8')">8</button>
+                <button onclick="appendValue('9')">9</button>
+                <button onclick="appendValue('/')">/</button>
+
+                <button onclick="appendValue('4')">4</button>
+                <button onclick="appendValue('5')">5</button>
+                <button onclick="appendValue('6')">6</button>
+                <button onclick="appendValue('*')">*</button>
+
+                <button onclick="appendValue('1')">1</button>
+                <button onclick="appendValue('2')">2</button>
+                <button onclick="appendValue('3')">3</button>
+                <button onclick="appendValue('-')">-</button>
+
+                <button onclick="appendValue('0')">0</button>
+                <button onclick="appendValue('.')">.</button>
+                <button onclick="calculateResult()">=</button>
+                <button onclick="appendValue('+')">+</button>
+
+                <button class="history-btn" onclick="downloadHistory()">Download History</button>
+            </div>
+            <h3>History</h3>
+            <div id="history"></div>
+        </div>
+    </div>
+
+    <script>
+        let historyList = [];
+
+        function appendValue(val) {
+            const display = document.getElementById('display');
+            display.value += val;
+        }
+
+        function clearDisplay() {
+            document.getElementById('display').value = '';
+        }
+
+        function deleteLast() {
+            const display = document.getElementById('display');
+            display.value = display.value.slice(0, -1);
+        }
+
+        function calculateResult() {
+            const display = document.getElementById('display');
+            const inputExpr = display.value; // Store user input for history
+
+            if (!inputExpr) return;
+
+            let expr = inputExpr;
+
+            try {
+                // Replace √number with Math.sqrt(number)
+                expr = expr.replace(/√(\d+(\.\d+)?)/g, 'Math.sqrt($1)');
+                // Replace ^ with **
+                expr = expr.replace(/\^/g, '**');
+
+                const result = eval(expr);
+                display.value = result;
+
+                // Store user-friendly expression in history
+                historyList.push(inputExpr + ' = ' + result);
+                updateHistory();
+            } catch (err) {
+                display.value = 'Error';
+            }
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('history');
+            historyDiv.innerHTML = '';
+            historyList.forEach(item => {
+                const p = document.createElement('p');
+                p.textContent = item;
+                historyDiv.appendChild(p);
+            });
+        }
+
+        function downloadHistory() {
+            if (historyList.length === 0) {
+                alert("No history to download!");
+                return;
+            }
+            const blob = new Blob([historyList.join('\n')], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'history.txt';
+            link.click();
+        }
+    </script>
+</body>
+</html>
